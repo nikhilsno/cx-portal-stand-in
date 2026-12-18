@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Customer Experience Portal - test stand-in</title>
+<style>
+  :root { --navy:#1D2C4F; --sky:#60C6F2; --teal:#48B9B2; --grey:#D2D7D9; --ink:#1A1B3C; --soft:#56607a; --paper:#f5f7fa; color-scheme:light; }
+  * { box-sizing:border-box; min-width:0; }
+  html, body { height:100%; }
+  body { margin:0; display:flex; flex-direction:column; font:15px/1.5 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+  .note { background:#fff8e1; border-bottom:1px solid #ecd9a0; padding:6px 24px; font-size:13px; }
+  header { background:var(--navy); color:#fff; display:flex; align-items:center; gap:20px; padding:12px 24px; border-bottom:4px solid var(--sky); }
+  header img { height:44px; display:block; }
+  header b { font-size:20px; font-weight:600; padding-left:20px; border-left:1px solid rgba(255,255,255,.3); }
+  main { flex:1; display:flex; flex-direction:column; width:100%; max-width:1400px; margin:0 auto; padding:14px 24px 18px; }
+  .top { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 16px; border-bottom:2px solid var(--grey); margin-bottom:10px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:-2px; }
+  .tabs button { font:inherit; font-weight:600; cursor:pointer; border:0; background:none; padding:10px 18px; color:var(--soft); border-bottom:3px solid transparent; }
+  .tabs button[aria-selected=true] { color:var(--navy); border-bottom-color:var(--navy); }
+  .tools { margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-bottom:8px; font-size:14px; }
+  .tools a { color:#0f5f8a; font-weight:600; }
+  button.b { font:inherit; font-size:14px; cursor:pointer; border:1px solid var(--grey); background:#fff; color:var(--ink); border-radius:6px; padding:7px 12px; min-height:36px; }
+  button.go { background:var(--navy); border-color:var(--navy); color:#fff; }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid var(--sky); outline-offset:1px; }
+  form { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; background:#fff; border:1px solid var(--grey); border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+  form[hidden] { display:none; }
+  form label { flex:1 1 420px; font-size:13px; font-weight:600; color:var(--soft); }
+  form input { display:block; width:100%; margin-top:4px; padding:8px 10px; font:inherit; font-size:16px; border:1px solid #9aa4b4; border-radius:6px; color:var(--ink); }
+  form small { flex-basis:100%; color:var(--soft); }
+  .frame { flex:1; position:relative; min-height:520px; background:#fff; border:1px solid var(--grey); border-radius:8px; overflow:hidden; }
+  iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .empty { position:absolute; inset:0; display:grid; place-content:center; text-align:center; padding:24px; color:var(--soft); }
+  .empty[hidden] { display:none; }
+  .empty b { display:block; color:var(--ink); font-size:17px; margin-bottom:4px; }
+  details { margin-top:10px; font-size:14px; color:var(--soft); }
+  summary { cursor:pointer; font-weight:600; color:var(--ink); }
+  details ol { margin:8px 0 0; padding-left:20px; max-width:90ch; }
+  details li { margin-bottom:6px; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; color:var(--ink); overflow-wrap:anywhere; }
+  @media (max-width:700px) { header b { font-size:17px; } .tools { margin-left:0; } main { padding:10px 12px; } }
+</style>
+</head>
+<body>
+<div class="note"><b>Test page.</b> A stand-in for SNO's Customer Experience Portal, used to prove whether a shared Jira list can sit inside it. Not a live service.</div>
+<header><img src="sno-logo.png" alt="SNO - A smarter tomorrow"><b>Customer Experience Portal</b></header>
+<main>
+  <div class="top">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tools">
+      <span id="where"></span>
+      <a id="own" href="#" target="_blank" rel="noopener" hidden>Open in its own tab</a>
+      <button class="b" id="reload" type="button">Reload</button>
+      <button class="b" id="change" type="button" aria-expanded="false" aria-controls="set">Change link</button>
+    </div>
+  </div>
+  <form id="set" hidden>
+    <label for="url">External Share link for this tab
+      <input id="url" type="url" placeholder="https://..." autocomplete="off">
+    </label>
+    <button class="b go" type="submit">Show it</button>
+    <button class="b" type="button" id="clear">Back to the built-in link</button>
+    <small id="setnote">A link pasted here is kept in this browser only. To show it to everyone, it goes into the page itself.</small>
+  </form>
+  <div class="frame">
+    <iframe id="frame" title="Shared ticket list" allow="clipboard-write; fullscreen" hidden></iframe>
+    <div class="empty" id="empty"><div><b>No list linked to this tab yet.</b>Press "Change link" and paste the External Share list link.</div></div>
+  </div>
+  <details>
+    <summary>The box is blank, says "refused to connect", or the sign-in goes nowhere?</summary>
+    <ol>
+      <li>External Share must allow this website. In Jira: <b>Apps, External Share, Global Settings, Others</b> - add <code id="origin"></code> to the allowed websites (separated by spaces), set the <b>SameSite cookie</b> to <b>None</b>, and save.</li>
+      <li>If a sign-in page shows in the box and stops: press "Open in its own tab", sign in there, come back and press Reload. Microsoft's and Atlassian's own sign-in pages refuse to open inside another website.</li>
+      <li>Use Edge or Chrome for this test. Safari, and Firefox in its strict setting, keep the add-on's sign-in apart when it sits inside another website.</li>
+    </ol>
+  </details>
+</main>
+<script>
+{
+  // The lists shown as tabs. "link" is the External Share list link - empty until one is given.
+  const LISTS = [
+    { id: "fiber-city", name: "Fiber City", link: "" },
+    { id: "city-contractors", name: "City Contractors", link: "" }
+  ];
+
+  const KEY = "cxStandIn.links";
+  const $ = id => document.getElementById(id);
+  const tabs = $("tabs"), frame = $("frame"), empty = $("empty"), own = $("own"), where = $("where"),
+        form = $("set"), url = $("url"), change = $("change");
+  let local = {};
+  try { local = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { local = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(local)); } catch (e) {} };
+  const linkFor = l => local[l.id] || l.link;
+  let current = LISTS.find(l => l.id === location.hash.slice(1)) || LISTS[0];
+
+  $("origin").textContent = location.origin.startsWith("http") ? location.origin : "the address this page is served from";
+
+  function drawTabs() {
+    tabs.innerHTML = "";
+    for (const l of LISTS) {
+      const b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "tab"); b.dataset.id = l.id;
+      b.setAttribute("aria-selected", String(l === current));
+      b.textContent = l.name;
+      tabs.appendChild(b);
+    }
+  }
+
+  function show() {
+    const link = linkFor(current);
+    where.textContent = local[current.id] ? "Pasted link, this browser only" : "";
+    url.value = link;
+    if (link) {
+      if (frame.getAttribute("src") !== link) frame.src = link;
+      frame.hidden = false; empty.hidden = true;
+      own.href = link; own.hidden = false;
+    } else {
+      frame.removeAttribute("src"); frame.hidden = true; empty.hidden = false;
+      own.hidden = true;
+    }
+  }
+
+  tabs.addEventListener("click", e => {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    current = LISTS.find(l => l.id === b.dataset.id);
+    history.replaceState(null, "", "#" + current.id);
+    drawTabs(); show();
+  });
+
+  change.addEventListener("click", () => {
+    form.hidden = !form.hidden;
+    change.setAttribute("aria-expanded", String(!form.hidden));
+    if (!form.hidden) url.focus();
+  });
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const v = url.value.trim();
+    if (!/^https:\/\//i.test(v)) { $("setnote").textContent = "The link must start with https://"; return; }
+    local[current.id] = v; save();
+    $("setnote").textContent = "A link pasted here is kept in this browser only. To show it to everyone, it goes into the page itself.";
+    form.hidden = true; change.setAttribute("aria-expanded", "false");
+    show();
+  });
+
+  $("clear").addEventListener("click", () => { delete local[current.id]; save(); show(); });
+
+  $("reload").addEventListener("click", () => {
+    const link = linkFor(current); if (!link) return;
+    frame.src = "about:blank";
+    setTimeout(() => { frame.src = link; }, 50);
+  });
+
+  addEventListener("hashchange", () => {
+    const l = LISTS.find(x => x.id === location.hash.slice(1));
+    if (l && l !== current) { current = l; drawTabs(); show(); }
+  });
+
+  drawTabs(); show();
+}
+</script>
+</body>
+</html>
